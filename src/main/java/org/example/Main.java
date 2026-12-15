@@ -31,7 +31,7 @@ public class Main extends Printer {
                     dietrich.updateLogFile("\tactivated help \t parameters");
                     dietrich.updateLogFile("\t");
                     terminate();
-                } else if(arg.equals("--undo")) {
+                } else if (arg.equals("--undo")) {
                     print("Starting reverse");
                     timeMachine.reverse();
                     terminate();
@@ -41,7 +41,7 @@ public class Main extends Printer {
             print(e.getMessage());
             terminate();
         }
-        if(build) {
+        if (build) {
             dietrich.buildIT();
         }
         print("It can be necessary to start the application with admin-permissions");
@@ -59,11 +59,11 @@ public class Main extends Printer {
                 print("Yes (Y)   No (N)");
                 input = br.readLine();
                 if ((input.equals("Y")) || (input.equals("y"))) {
-                    dietrich.logUserChoice("Enable safeRun?","Yes");
+                    dietrich.logUserChoice("Enable safeRun?", "Yes");
                     break;
                 } else if ((input.equals("N")) || (input.equals("n"))) {
                     safeRun = false;
-                    dietrich.logUserChoice("Enable safeRun?","No");
+                    dietrich.logUserChoice("Enable safeRun?", "No");
                     break;
                 } else {
                     print("Input not accepted");
@@ -79,13 +79,13 @@ public class Main extends Printer {
                 input = br.readLine();
                 if ((input.equals("Y")) || (input.equals("y"))) {
                     intro = false;
-                    dietrich.logUserChoice("Skip intro?","Yes");
+                    dietrich.logUserChoice("Skip intro?", "Yes");
                     print("Skipped");
                     Thread.sleep(500);
                     break;
                 } else if ((input.equals("N")) || (input.equals("n"))) {
                     print("Not skipped");
-                    dietrich.logUserChoice("Skip intro?","No");
+                    dietrich.logUserChoice("Skip intro?", "No");
                     break;
                 } else {
                     print("input not accepted.");
@@ -133,7 +133,7 @@ public class Main extends Printer {
                         }
                     }
                 }
-                dietrich.logRunStart(ordnerPfad,dryRun,safeRun);
+                dietrich.logRunStart(ordnerPfad, dryRun, safeRun);
             } catch (Exception e) {
                 print("Something went wrong. " + e.getMessage());
                 dietrich.updateLogFile("\terror: " + e.getMessage());
@@ -162,13 +162,13 @@ public class Main extends Printer {
                         print("Yes (Y)   No (N)");
                         input = br.readLine();
                         if ((input.equals("Y")) || (input.equals("y"))) {
-                            dietrich.logUserChoice("Delete files?","Yes");
+                            dietrich.logUserChoice("Delete files?", "Yes");
                             duplicates.deleteDuplicateFiles(redundantData);
                             filteredListofFiles.removeAll(redundantData);
                             redundantData.clear();
                             break;
                         } else if ((input.equals("N")) || (input.equals("n"))) {
-                           dietrich.logUserChoice("Delete files?","No");
+                            dietrich.logUserChoice("Delete files?", "No");
                             break;
                         } else {
                             print("Input not accepted");
@@ -183,11 +183,11 @@ public class Main extends Printer {
                         input = br.readLine();
                         if ((input.equals("Y")) || (input.equals("y"))) {
                             print("Moving files to Downloads\\DL-Cleaner\\Trash...");
-                            dietrich.logUserChoice("Move files?","Yes");
+                            dietrich.logUserChoice("Move files?", "Yes");
                             duplicates.trashMoving(redundantData);
                             break;
                         } else if ((input.equals("N")) || (input.equals("n"))) {
-                            dietrich.logUserChoice("Move files?","No");
+                            dietrich.logUserChoice("Move files?", "No");
                             break;
                         } else {
                             print("Input not accepted");
@@ -204,7 +204,7 @@ public class Main extends Printer {
 
             Thread.sleep(1000);
             print("Press enter to continue.");
-            dietrich.logUserChoice("Press enter to continue","done");
+            dietrich.logUserChoice("Press enter to continue", "done");
             br.readLine();
             if (dryRun) {
                 print("Dry-run enabled");
@@ -218,13 +218,13 @@ public class Main extends Printer {
                         print("Yes (Y)   No (N)");
                         input = br.readLine();
                         if ((input.equals("Y")) || (input.equals("y"))) {
-                            dietrich.logUserChoice("Activate dry-run?","Yes");
+                            dietrich.logUserChoice("Activate dry-run?", "Yes");
                             dryRun = true;
                             print("Dry-run enabled");
                             break;
                         } else if ((input.equals("N")) || (input.equals("n"))) {
                             print("Continue without Dry-run");
-                            dietrich.logUserChoice("Activate dry-run?","No");
+                            dietrich.logUserChoice("Activate dry-run?", "No");
                             break;
                         } else {
                             print("input not accepted.");
@@ -251,10 +251,34 @@ public class Main extends Printer {
                 print("Yes (Y)   No (N)");
                 input = br.readLine();
                 if ((input.equals("Y")) || (input.equals("y"))) {
-                    dietrich.logUserChoice("Sort all files in folders?","Yes");
+                    dietrich.logUserChoice("Sort all files in folders?", "Yes");
                     break;
                 } else if ((input.equals("N")) || (input.equals("n"))) {
-                    dietrich.logUserChoice("Sort all files in folders?","No");
+                    dietrich.logUserChoice("Sort all files in folders?", "No");
+                    if (safeRun) {
+                        print("Open folder with 'deleted' data?");
+                        while (true) {
+                            print("Yes (Y)   No (N)");
+                            input = br.readLine();
+                            if ((input.equals("Y")) || (input.equals("y"))) {
+                                //Desktop.getDesktop().open(Path.of(System.getProperty("user.home")).resolve("downloads").resolve("DL-Cleaner").resolve("Trash").toFile());
+                                Path trashPath = Path.of(System.getProperty("user.home")).resolve("downloads").resolve("DL-Cleaner").resolve("Trash");
+                                try {
+                                    new ProcessBuilder("explorer.exe", trashPath.toString()).start();
+                                } catch (Exception e) {
+
+                                }
+                                dietrich.logUserChoice("Open folder with log-files?", "Yes");
+                                break;
+                            } else if ((input.equals("N")) || (input.equals("n"))) {
+                                dietrich.logUserChoice("Open folder with log-files?", "No");
+                                break;
+                            } else {
+                                print("Input not accepted");
+                            }
+                        }
+                    }
+                    print("Logfiles can be found in Users\\yourUser\\DL-Cleaner\\logs");
                     print("Ending program...");
                     print("Goodbye :)");
                     dietrich.updateLogFile("\tEnding program");
@@ -274,36 +298,39 @@ public class Main extends Printer {
                             Files.createDirectories(destinationFolderPath);
                         }
                         Files.move(filteredListofFiles.get(i), destinationPath);
-                       dietrich.logMoved(filteredListofFiles.get(i), destinationPath);
+                        dietrich.logMoved(filteredListofFiles.get(i), destinationPath);
                         print(filteredListofFiles.get(i).getFileName().toString() + " moved");
                     } catch (Exception e) {
                         print("malfunction: " + filteredListofFiles.get(i).getFileName().toString() + e.getMessage());
-                        dietrich.logError(filteredListofFiles.get(i),"Could not move file");
+                        dietrich.logError(filteredListofFiles.get(i), "Could not move file");
                     }
 
                 }
 
-            } else {
-                print("Simulation terminated");
+            }
+            if (safeRun) {
                 print("Open folder with 'deleted' data?");
                 while (true) {
                     print("Yes (Y)   No (N)");
                     input = br.readLine();
                     if ((input.equals("Y")) || (input.equals("y"))) {
-                        Desktop.getDesktop().open(Path.of(System.getProperty("user.home")).resolve("downloads").resolve("DL-Cleaner").resolve("Trash").toFile());
-                        dietrich.logUserChoice("Open folder with log-files?","Yes");
+                        //Desktop.getDesktop().open(Path.of(System.getProperty("user.home")).resolve("downloads").resolve("DL-Cleaner").resolve("Trash").toFile());
+                        Path trashPath = Path.of(System.getProperty("user.home")).resolve("downloads").resolve("DL-Cleaner").resolve("Trash");
+                        try {
+                            new ProcessBuilder("explorer.exe", trashPath.toString()).start();
+                        } catch (Exception e) {
+
+                        }
+                        dietrich.logUserChoice("Open folder with log-files?", "Yes");
                         break;
                     } else if ((input.equals("N")) || (input.equals("n"))) {
-                        dietrich.logUserChoice("Open folder with log-files?","No");
+                        dietrich.logUserChoice("Open folder with log-files?", "No");
                         break;
                     } else {
                         print("Input not accepted");
                     }
                 }
-                print("Goodbye :)");
-                dietrich.terminate();
             }
-            print("All Files moved.");
             print("Logfiles can be found in Users\\yourUser\\DL-Cleaner\\logs");
             print("Goodbye :)");
             dietrich.terminate();

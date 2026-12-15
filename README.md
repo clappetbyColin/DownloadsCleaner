@@ -143,7 +143,7 @@ DL-Cleaner.exe --undo
 - **Deleted duplicates cannot be restored.** If you ran without safeRun and let the program delete duplicates, they are gone for good.
 - Each `--undo` reverts **one** run. Afterwards the log of that run is moved to `<user>\DL-Cleaner\usedLogs`, so it can't be undone twice. Run `--undo` again to go one more run back.
 - **If some files could not be moved back** (for example because one was open in another program), the log is still moved to `usedLogs`. You can open it in a text editor to see where each file belongs, or move the log file back into `<user>\DL-Cleaner\logs` and run `--undo` again. Files that are already back in place are then simply reported as missing and skipped.
-- Undo always looks at the **most recent** log. If your last run didn't move any files (for example a dry-run), the list will be empty. Confirm and run `--undo` once more to reach the run before that.
+- Undo always looks at the **most recent** log. If your last run didn't move any files (for example a dry-run or `--help`), Download-Cleaner reports "Nothing to undo from the last run" and stops. To undo the run before that, move or delete that newest log file from `<user>\DL-Cleaner\logs` and start `--undo` again.
 - Empty folders that are left behind (such as `Documents\DL-Cleaner`) are not removed.
 
 ## Logs
