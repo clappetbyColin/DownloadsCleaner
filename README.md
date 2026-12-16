@@ -2,16 +2,17 @@
 
 A small command-line tool for Windows that tidies up a folder by sorting files into folders based on their type — and finds duplicate files along the way.
 
-By default, it cleans up your **Downloads** folder. If you specify a different folder when starting the program, that folder is cleaned up instead.
+By default, it cleans up your **Downloads** folder, including all of its subfolders. If you specify a different folder when starting the program, that folder is cleaned up instead.
 
 ## Features
 
 - Sorts files into **Documents**, **Pictures**, **Videos**, **Music**, **Archives**, **Installers** and **Junk**
+- Also sorts the files in **subfolders**
 - **Finds duplicate files** by their content and moves them to a separate folder or deletes them
 - Shows a **preview** of every move and asks for confirmation before anything happens
 - **Dry-run mode** to see where files would go without moving a single file
 - Never overwrites anything: if a file name already exists at the destination, it becomes `file (1).ext`, `file (2).ext`, …
-- Leaves **unfinished downloads** and **hidden files** alone
+- Leaves **unfinished downloads**, **hidden files and folders** and **its own folders** alone
 - Writes a **log file** for every run, so you can always see what was moved, deleted or skipped
 - **Undo**: puts all files from the last run back where they came from
 - A short **intro guide** for first-time users
@@ -47,6 +48,7 @@ Just start `DL-Cleaner.exe`. The tool will walk you through these steps:
 4. Offer to enable **dry-run** (only if you didn't skip the intro guide)
 5. Show a **preview** of all planned moves and ask for confirmation
 6. Sort the files
+7. Offer to open the **Trash** folder with the duplicates (only with safeRun enabled)
 
 ### Command line
 
@@ -83,6 +85,19 @@ DL-Cleaner.exe --undo
 | with a folder that doesn't exist | your Downloads folder |
 | with the path to a file instead of a folder | nothing — the program stops |
 
+## Subfolders
+
+Download-Cleaner goes through the chosen folder **and every folder inside it**. A file in `Downloads\Holiday\photo.jpg` is sorted just like one directly in `Downloads`.
+
+Some folders are always skipped, including everything inside them:
+
+- **Hidden folders**
+- **Every folder named `DL-Cleaner`.** All of Download-Cleaner's own folders (Junk, Trash, logs and the destination folders) are called `DL-Cleaner` or sit inside one, so files that were already sorted are never sorted a second time.
+
+> ⚠️ **Unzipped programs:** If your Downloads folder contains an unpacked program (a folder with an `.exe`, `.dll` files, pictures and so on), its files are sorted into different folders as well — and the program won't work anymore afterwards. Move such folders somewhere else first, or check the preview carefully before you confirm.
+
+The subfolders themselves are not deleted. After a run they may be left empty.
+
 ## Where do my files go?
 
 `<user>` stands for your user folder (e.g. `C:\Users\YourName`), `<drive>` for the drive your user folder is on (usually `C:\`).
@@ -105,7 +120,11 @@ Before sorting, Download-Cleaner looks for files with **identical content** — 
 
 **How it works:** Files are first compared by size. Only files of the same size are then compared by their content (using a SHA-256 hash). So two files of the same size but with different content are never mistaken for duplicates.
 
-**Which file is kept?** Of every group of identical files, the one with the **shortest file name** is kept, because that's usually the original (`photo.jpg` instead of `photo (1).jpg` or `photo - Copy.jpg`). All others are treated as duplicates.
+Duplicates are found across all subfolders, so `Downloads\photo.jpg` and `Downloads\Holiday\photo.jpg` count as duplicates if their content is identical.
+
+**Which file is kept?** Of every group of identical files, the one with the **shortest file name** is kept, because that's usually the original (`photo.jpg` instead of `photo (1).jpg` or `photo - Copy.jpg`). All others are treated as duplicates. Only the file name counts, not the folder it is in.
+
+A file whose extension was changed by hand is still the same file: `report.docx` and a copy renamed to `report.zip` are duplicates. In that case the shorter name wins, even if its extension is the "wrong" one.
 
 **What happens to the duplicates?** That depends on whether you enabled **safeRun** at the start:
 
@@ -117,7 +136,7 @@ Before sorting, Download-Cleaner looks for files with **identical content** — 
 
 > ⚠️ **Important:** `--dry-run` does **not** apply to duplicates. Even in dry-run mode, duplicates are moved or deleted once you confirm. If you are unsure, enable **safeRun**.
 
-The `Trash` folder is always inside your Downloads folder, even if you clean up a different folder.
+The `Trash` folder is always inside your Downloads folder, even if you clean up a different folder. With safeRun enabled, Download-Cleaner offers to open it in Explorer at the end of the run.
 
 **Note:** Empty files (0 bytes) all have the same content, so they count as duplicates of each other.
 
@@ -138,7 +157,7 @@ DL-Cleaner.exe --undo
 **Good to know:**
 
 - **Nothing is overwritten.** If a different file is now sitting at the original location, the restored file gets a number: `photo (1).jpg`.
-- If the original folder doesn't exist anymore, it is created again.
+- If the original folder doesn't exist anymore, it is created again. This also works for files that came from subfolders.
 - If a file is no longer where Download-Cleaner put it (because you moved or deleted it in the meantime), it is reported as missing and skipped. All other files are still moved back.
 - **Deleted duplicates cannot be restored.** If you ran without safeRun and let the program delete duplicates, they are gone for good.
 - Each `--undo` reverts **one** run. Afterwards the log of that run is moved to `<user>\DL-Cleaner\usedLogs`, so it can't be undone twice. Run `--undo` again to go one more run back.
@@ -168,8 +187,8 @@ Logs of runs that have been undone are moved to `<user>\DL-Cleaner\usedLogs`. Ol
 ## What is never touched
 
 - **Unfinished downloads:** `.crdownload`, `.part`, `.partial`, `.download`, `.tmp`, `.opdownload`
-- **Hidden files**, such as `desktop.ini`
-- **Subfolders** — only files directly inside the chosen folder are sorted
+- **Hidden files**, such as `desktop.ini`, and **hidden folders** with everything inside them
+- **Download-Cleaner's own folders and files:** every folder named `DL-Cleaner` is skipped, including everything inside it. That covers the Junk and Trash folders, the logs and all destination folders, so files that were already sorted, duplicates in Trash and log files are never moved again. See [Subfolders](#subfolders).
 
 ## Notes
 

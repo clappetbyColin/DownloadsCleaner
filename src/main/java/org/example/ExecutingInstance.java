@@ -12,13 +12,16 @@ import java.io.*;
 import java.util.*;
 import java.nio.file.*;
 import java.util.List;
+
 public class ExecutingInstance extends Printer {
     private final NameModifier nameMod;
     private final ActionLogger dietrich;
+
     public ExecutingInstance(NameModifier mod, ActionLogger log) {
         this.nameMod = mod;
         this.dietrich = log;
     }
+
     public List<Path> holeAlleDateien(String adresse) throws IOException {
         Path path = Path.of(adresse);
         List<Path> dateien = new ArrayList<>();
@@ -33,6 +36,15 @@ public class ExecutingInstance extends Printer {
                         print(e.getMessage());
                     }
 
+                } else if (Files.isDirectory(eintrag)) {
+                    try {
+                        if (!Files.isHidden(eintrag) && !((eintrag.getFileName()).toString().equals("DL-Cleaner"))) {
+                            List<Path> tempFiles = holeAlleDateien(eintrag.toString());
+                            dateien.addAll(tempFiles);
+                        }
+                    } catch (Exception e) {
+                        print(e.getMessage());
+                    }
                 }
             });
         } catch (Exception e) {
@@ -52,7 +64,7 @@ public class ExecutingInstance extends Printer {
                     gefilterteDateien.add(listeVonDateien.get(i));
                     print(listeVonDateien.get(i).getFileName().toString());
                 } else {
-                    dietrich.logSkipped(listeVonDateien.get(i),"file is currently downloading");
+                    dietrich.logSkipped(listeVonDateien.get(i), "file is currently downloading");
                 }
             } else {
                 gefilterteDateien.add(listeVonDateien.get(i));
@@ -62,7 +74,6 @@ public class ExecutingInstance extends Printer {
         print("\n\n\n\n");
         return gefilterteDateien;
     }
-
 
 
     public Path buildNewDestinationPath(Path zielpfad, String dateiName, String endung) {
